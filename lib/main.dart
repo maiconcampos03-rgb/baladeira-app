@@ -67,15 +67,14 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int selected = 0;
 
-  static const pages = [
-    HomePage(),
-    MatchesPage(),
-    RankingPage(),
-    ProfilePage(firebaseReady: widget.firebaseReady),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      const HomePage(),
+      const MatchesPage(),
+      const RankingPage(),
+      ProfilePage(firebaseReady: widget.firebaseReady),
+    ];
     return Scaffold(
       body: IndexedStack(index: selected, children: pages),
       bottomNavigationBar: NavigationBar(
