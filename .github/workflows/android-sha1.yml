@@ -21,6 +21,16 @@ jobs:
           cache: true
       - name: Generate Android platform files
         run: flutter create --platforms=android --org br.com.chamanobadoque --project-name baladeira .
+      - name: Create temporary Android debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias AndroidDebugKey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
       - name: Generate debug signing report
         working-directory: android
         run: ./gradlew signingReport
