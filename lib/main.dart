@@ -2,7 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'services/google_auth_service.dart';
-import 'services/user_profile_service.dart';
+import 'services/baladeira_api_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -248,13 +248,13 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       final user = await GoogleAuthService.signIn();
       if (user == null) return;
-      final profile = await UserProfileService.ensureProfile(user);
+      final profile = await BaladeiraApiService.createOrLoadProfile(user);
       if (!mounted) return;
       setState(() {
         signedInEmail = user.email;
         signedInName = (profile['displayName'] as String?) ?? user.displayName;
       });
-      _notice(context, 'Bem-vindo ao Baladeira! Seu perfil está pronto com 1.000 pontos virtuais.');
+      _notice(context, 'Bem-vindo ao Baladeira! Seu perfil está conectado ao servidor.');
     } catch (error) {
       if (mounted) _notice(context, 'Não foi possível entrar com Google. Verifique a configuração do Firebase.');
     } finally {
