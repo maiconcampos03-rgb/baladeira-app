@@ -26,7 +26,7 @@ function json(data: unknown, status = 200): Response {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
       "access-control-allow-origin": "*",
-      "access-control-allow-headers": "authorization, content-type",
+      "access-control-allow-headers": "authorization, content-type, x-creator-key",
       "access-control-allow-methods": "GET, POST, OPTIONS",
     },
   });
@@ -174,10 +174,19 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return json({ matches: result.results });
   }
 
-  // Administrative routes are deliberately not exposed until creator UID,
-  // server-side secret provisioning, and audited authorization are configured.
+  if (url.pathname === "/v1/admin/overview" && request.method === "GET") {
+    const admin = await requireCreator(request, env);
+    if (isResponse(admin)) return admin;
+    const [users, matches, fund] = await Promise.all([
+      env.DB.prepare("SELECT COUNT(*) AS total FROM users").first(),
+      env.DB.prepare("SELECT status, COUNT(*) AS total FROM matches GROUP BY status").all(),
+      env.DB.prepare("SELECT name, description, active, retention_rate, accumulated_points FROM bonus_fund LIMIT 1").first(),
+    ]);
+    return json({ creator: { uid: admin.uid }, users: users?.total ?? 0, matches: matches?.results ?? [], bonusFund: fund ?? null });
+  }
+
   if (url.pathname.startsWith("/v1/admin")) {
-    return json({ error: "admin_not_configured", message: "Acesso do criador ainda não foi provisionado com segurança." }, 503);
+    return json({ error: "not_found" }, 404);
   }
 
   return json({ error: "not_found" }, 404);
