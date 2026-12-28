@@ -9,7 +9,7 @@ APP_ENV = "production"
 [[d1_databases]]
 binding = "DB"
 database_name = "baladeira-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "00000000-0000-0000-0000-000000000000" # Placeholder; replace only after creating the free D1 database
 migrations_dir = "migrations"
 
 [observability]
