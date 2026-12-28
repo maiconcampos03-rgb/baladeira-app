@@ -1,7 +1,7 @@
 /// Regras matemáticas do palpite virtual.
-/// 
+///
 /// Esta classe calcula valores para apresentação e testes. Ela NÃO autoriza
-/// apostas nem altera saldos. A validação definitiva, gravação e liquidação
+/// palpites nem altera saldos. A validação definitiva, gravação e liquidação
 /// devem ser executadas no servidor em uma operação atômica e idempotente.
 class PredictionCalculator {
   const PredictionCalculator._();
@@ -10,8 +10,12 @@ class PredictionCalculator {
   static const double bonusFundFraction = 0.20;
 
   static double maximumStake(double availableBalance) {
-    if (availableBalance < 0) {
-      throw ArgumentError.value(availableBalance, 'availableBalance', 'O saldo não pode ser negativo.');
+    if (!availableBalance.isFinite || availableBalance < 0) {
+      throw ArgumentError.value(
+        availableBalance,
+        'availableBalance',
+        'O saldo deve ser finito e não negativo.',
+      );
     }
     return availableBalance * maxStakeFraction;
   }
@@ -21,8 +25,12 @@ class PredictionCalculator {
     required double frozenOdds,
   }) {
     _validateStake(stake);
-    if (frozenOdds <= 1.0) {
-      throw ArgumentError.value(frozenOdds, 'frozenOdds', 'A cota decimal deve ser maior que 1.');
+    if (!frozenOdds.isFinite || frozenOdds <= 1.0) {
+      throw ArgumentError.value(
+        frozenOdds,
+        'frozenOdds',
+        'A cota decimal deve ser finita e maior que 1.',
+      );
     }
 
     final grossProfit = stake * (frozenOdds - 1.0);
@@ -52,8 +60,12 @@ class PredictionCalculator {
   }
 
   static void _validateStake(double stake) {
-    if (stake <= 0) {
-      throw ArgumentError.value(stake, 'stake', 'O palpite deve ser maior que zero.');
+    if (!stake.isFinite || stake <= 0) {
+      throw ArgumentError.value(
+        stake,
+        'stake',
+        'O palpite deve ser finito e maior que zero.',
+      );
     }
   }
 }
