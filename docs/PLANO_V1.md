@@ -29,8 +29,10 @@ Aplicativo Android recreativo para o esporte de baladeira (estilingue), com palp
 - Flutter para o aplicativo.
 - Firebase Authentication (Google).
 - Cloud Firestore.
-- Cloud Functions para regras de negócio e operações financeiras virtuais.
-- Firebase Storage para imagens.
+- Cloudflare Workers (Free) para regras de negócio e operações virtuais.
+- Cloudflare D1 (Free) como banco transacional.
+- Firebase Cloud Functions/Blaze: não utilizar.
+- Storage de imagens ficará fora do escopo inicial; não adicionar serviço que possa gerar cobrança.
 
 Princípio de segurança: o cliente solicita; o servidor valida e decide. O cliente nunca pode editar diretamente saldos, apostas, liquidações, rating ou papel de administrador.
 
@@ -39,10 +41,11 @@ Princípio de segurança: o cliente solicita; o servidor valida e decide. O clie
 2. Esqueleto navegável e identidade visual.
 3. Autenticação e perfil.
 4. Jogadores e confrontos.
-5. Palpites e carteira virtual com operações atômicas/idempotentes.
-6. Resultados, rating Elo, fundo e auditoria.
-7. Rankings, histórico e painel administrativo.
-8. Testes, regras de segurança e preparação de distribuição.
+5. Implantar API Cloudflare Workers + banco D1 no plano Free, sem cartão ou upgrade.
+6. Palpites e carteira virtual com operações SQL atômicas/idempotentes.
+7. Resultados, rating Elo, fundo e auditoria.
+8. Rankings, histórico e painel administrativo.
+9. Testes, regras de segurança e preparação de distribuição.
 
 ## Estado
 O repositório ainda não contém o código do aplicativo. Esta documentação registra o escopo e as regras para orientar a implementação incremental.
