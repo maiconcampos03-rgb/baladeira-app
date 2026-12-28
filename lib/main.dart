@@ -266,9 +266,9 @@ class _ProfilePageState extends State<ProfilePage> {
     return SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
       const PageTitle(title: 'Meu perfil', subtitle: 'Sua identidade dentro do Baladeira.'),
       const SizedBox(height: 22),
-      Center(child: Column(children: const [
-        CircleAvatar(radius: 42, backgroundColor: Color(0xFFDCEBDD), child: Icon(Icons.person, size: 42, color: brand)),
-        SizedBox(height: 12),
+      Center(child: Column(children: [
+        const CircleAvatar(radius: 42, backgroundColor: Color(0xFFDCEBDD), child: Icon(Icons.person, size: 42, color: brand)),
+        const SizedBox(height: 12),
         Text(signedInName ?? 'Visitante', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: ink)),
         Text(signedInEmail ?? 'Perfil ainda não configurado', style: const TextStyle(color: muted, fontSize: 12)),
       ])),
