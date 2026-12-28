@@ -9,7 +9,7 @@ class RatingService {
   const RatingService._();
 
   static double expectedProbability(double ratingA, double ratingB) {
-    if (!ratingA.isFinite || !ratingA.isFinite || !ratingB.isFinite) {
+    if (!ratingA.isFinite || !ratingB.isFinite) {
       throw ArgumentError('Os ratings devem ser números finitos.');
     }
     final exponent = (ratingB - ratingA) / 400.0;
