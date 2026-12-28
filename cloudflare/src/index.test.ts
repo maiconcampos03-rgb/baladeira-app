@@ -13,7 +13,7 @@ describe("Baladeira API", () => {
 
   it("does not expose admin access before secure provisioning", async () => {
     const response = await worker.fetch(
-      new Request("https://api.example.test/v1/admin"),
+      new Request("https://api.example.test/v1/admin/overview"),
       { DB: {} as D1Database, FIREBASE_PROJECT_ID: "baladeira-v1" },
     );
     expect(response.status).toBe(503);
