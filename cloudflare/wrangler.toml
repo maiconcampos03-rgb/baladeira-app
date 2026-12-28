@@ -1,0 +1,16 @@
+name = "baladeira-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-28"
+
+[vars]
+FIREBASE_PROJECT_ID = "baladeira-v1"
+APP_ENV = "production"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "baladeira-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true
