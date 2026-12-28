@@ -59,6 +59,41 @@ async function requireUser(request: Request, env: Env): Promise<AuthUser | Respo
   return user ?? json({ error: "unauthorized", message: "Faça login novamente." }, 401);
 }
 
+function constantTimeEqual(a: string, b: string): boolean {
+  let mismatch = a.length ^ b.length;
+  const length = Math.max(a.length, b.length);
+  for (let i = 0; i < length; i += 1) {
+    mismatch |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  }
+  return mismatch === 0;
+}
+
+async function requireCreator(request: Request, env: Env): Promise<AuthUser | Response> {
+  if (!env.CREATOR_UID || !env.CREATOR_ACCESS_SECRET) {
+    return json({ error: "creator_access_not_configured" }, 503);
+  }
+
+  const user = await authenticate(request, env);
+  if (!user) return json({ error: "unauthorized", message: "Faça login novamente." }, 401);
+  if (user.uid !== env.CREATOR_UID) return json({ error: "forbidden" }, 403);
+
+  const now = Math.floor(Date.now() / 1000);
+  const attempts = await env.DB.prepare(
+    "SELECT COUNT(*) AS total FROM creator_login_attempts WHERE uid = ? AND attempted_at >= ? AND success = 0",
+  ).bind(user.uid, now - 15 * 60).first<{ total: number }>();
+
+  if ((attempts?.total ?? 0) >= 5) return json({ error: "too_many_attempts" }, 429);
+
+  const suppliedSecret = request.headers.get("x-creator-key") ?? "";
+  const valid = constantTimeEqual(suppliedSecret, env.CREATOR_ACCESS_SECRET);
+  await env.DB.prepare(
+    "INSERT INTO creator_login_attempts (id, uid, attempted_at, success) VALUES (?, ?, ?, ?)",
+  ).bind(crypto.randomUUID(), user.uid, now, valid ? 1 : 0).run();
+
+  if (!valid) return json({ error: "creator_authentication_failed" }, 403);
+  return user;
+}
+
 function isResponse(value: AuthUser | Response): value is Response {
   return value instanceof Response;
 }
