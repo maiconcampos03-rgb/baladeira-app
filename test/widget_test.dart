@@ -1,0 +1,34 @@
+import 'package:baladeira_app/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('exibe o resumo inicial e o aviso de pontos virtuais', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const BaladeiraApp());
+
+    expect(find.text('BALADEIRA'), findsOneWidget);
+    expect(find.text('Seu resumo'), findsOneWidget);
+    expect(find.text('O Baladeira usa apenas pontos fictícios. Não há compra, saque ou conversão em dinheiro.'), findsOneWidget);
+  });
+
+  testWidgets('permite navegar pelas quatro áreas principais', (tester) async {
+    await tester.pumpWidget(const BaladeiraApp());
+
+    await tester.tap(find.text('Confrontos').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Todos os confrontos'), findsOneWidget);
+
+    await tester.tap(find.text('Ranking').first);
+    await tester.pumpAndSettle();
+    expect(find.text('RANKING DE JOGADORES'), findsOneWidget);
+
+    await tester.tap(find.text('Perfil').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Entrar com Google'), findsOneWidget);
+
+    await tester.tap(find.text('Início').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Seu resumo'), findsOneWidget);
+  });
+}
