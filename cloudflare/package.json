@@ -8,7 +8,8 @@
     "deploy": "wrangler deploy",
     "db:local": "wrangler d1 execute baladeira-db --local --file=./migrations/0001_initial_schema.sql",
     "db:remote": "wrangler d1 execute baladeira-db --remote --file=./migrations/0001_initial_schema.sql",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "jose": "^5.9.6"
@@ -16,6 +17,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20261228.0",
     "typescript": "^5.7.3",
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.0.0",
+    "vitest": "^2.1.9"
   }
 }
