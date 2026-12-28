@@ -9,11 +9,33 @@ service cloud.firestore {
       return signedIn() && request.auth.token.admin == true;
     }
 
-    // Dados privados da conta. Alterações de saldo e perfil inicial
-    // serão feitas por funções confiáveis do servidor.
+    // O próprio usuário pode criar seu perfil inicial uma única vez,
+    // com valores fixos. Depois da criação, saldo e rating não podem ser
+    // alterados pelo cliente.
+    function validInitialUserProfile(uid) {
+      return signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoUrl',
+          'availablePoints', 'rating', 'role', 'createdAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 60
+        && (request.resource.data.photoUrl == null
+          || request.resource.data.photoUrl is string)
+        && request.resource.data.availablePoints == 1000
+        && request.resource.data.rating == 1000
+        && request.resource.data.role == 'user'
+        && request.resource.data.createdAt == request.time;
+    }
+
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow write: if false;
+      allow create: if validInitialUserProfile(uid);
+      allow update, delete: if false;
     }
 
     match /players/{playerId} {
