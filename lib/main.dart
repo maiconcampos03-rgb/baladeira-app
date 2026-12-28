@@ -113,8 +113,7 @@ class HomePage extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('BEM-VINDO AO JOGO', style: TextStyle(color: Color(0xFFD5EBDD), fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
               const SizedBox(height: 10),
-              const Text('Mira firme.
-Respeito sempre.', style: TextStyle(color: Colors.white, fontSize: 28, height: 1.12, fontWeight: FontWeight.w900)),
+              const Text('Mira firme.\nRespeito sempre.', style: TextStyle(color: Colors.white, fontSize: 28, height: 1.12, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
               const Text('Acompanhe os confrontos e participe com pontos virtuais.', style: TextStyle(color: Colors.white, fontSize: 14)),
               const SizedBox(height: 18),
