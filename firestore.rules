@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    // Dados privados da conta. Alterações de saldo e perfil inicial
+    // serão feitas por funções confiáveis do servidor.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    match /players/{playerId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /matches/{matchId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /match_rounds/{roundId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /predictions/{predictionId} {
+      allow read: if signedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+
+    match /point_transactions/{transactionId} {
+      allow read: if signedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+
+    match /rating_history/{entryId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /audit_logs/{entryId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /bonus_fund/{fundId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /bonus_fund_transactions/{entryId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}
