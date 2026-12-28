@@ -76,7 +76,17 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const row = await env.DB.prepare(
       "SELECT uid, email, display_name, photo_url, available_points, created_at FROM users WHERE uid = ?",
     ).bind(auth.uid).first();
-    return json({ authenticated: true, profile: row ?? null });
+    return json({
+      authenticated: true,
+      profile: row ? {
+        uid: row.uid,
+        email: row.email,
+        displayName: row.display_name,
+        photoUrl: row.photo_url,
+        availablePoints: row.available_points,
+        createdAt: row.created_at,
+      } : null,
+    });
   }
 
   if (url.pathname === "/v1/profile" && request.method === "POST") {
@@ -92,7 +102,53 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const profile = await env.DB.prepare(
       "SELECT uid, email, display_name, photo_url, available_points, created_at FROM users WHERE uid = ?",
     ).bind(auth.uid).first();
-    return json({ created: true, profile }, 201);
+    return json({
+      created: true,
+      profile: profile ? {
+        uid: profile.uid,
+        email: profile.email,
+        displayName: profile.display_name,
+        photoUrl: profile.photo_url,
+        availablePoints: profile.available_points,
+        createdAt: profile.created_at,
+      } : null,
+    }, 201);
+  }
+
+
+  if (url.pathname === "/v1/wallet" && request.method === "GET") {
+    const auth = await requireUser(request, env);
+    if (isResponse(auth)) return auth;
+    const [user, transactions] = await Promise.all([
+      env.DB.prepare(
+        "SELECT available_points FROM users WHERE uid = ?",
+      ).bind(auth.uid).first<{ available_points: number }>(),
+      env.DB.prepare(
+        "SELECT id, type, amount, balance_after, reference_id, reason, created_at FROM point_transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT 50",
+      ).bind(auth.uid).all(),
+    ]);
+    if (!user) return json({ error: "profile_not_found" }, 404);
+    return json({
+      availablePoints: user.available_points,
+      transactions: transactions.results,
+    });
+  }
+
+  if (url.pathname === "/v1/predictions" && request.method === "GET") {
+    const auth = await requireUser(request, env);
+    if (isResponse(auth)) return auth;
+    const result = await env.DB.prepare(
+      `SELECT p.id, p.match_id, p.selection, p.stake, p.frozen_probability,
+              p.frozen_odds, p.status, p.created_at, p.settled_at,
+              a.display_name AS player_a, b.display_name AS player_b
+       FROM predictions p
+       JOIN matches m ON m.id = p.match_id
+       JOIN players a ON a.id = m.player_a_id
+       JOIN players b ON b.id = m.player_b_id
+       WHERE p.user_id = ?
+       ORDER BY p.created_at DESC LIMIT 100`,
+    ).bind(auth.uid).all();
+    return json({ predictions: result.results });
   }
 
   if (url.pathname === "/v1/players" && request.method === "GET") {
