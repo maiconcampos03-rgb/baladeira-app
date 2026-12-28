@@ -1,13 +1,18 @@
 # Configuração Firebase — Baladeira V1.0
 
-## O que será necessário criar no console
-1. Projeto Firebase com nome sugerido `baladeira-app`.
-2. Aplicativo Android registrado no mesmo projeto.
-3. Identificador Android sugerido: `br.com.chamanobadoque.baladeira` (confirmar antes do registro; depois de publicado não deve ser alterado).
-4. Habilitar Authentication e o provedor Google.
-5. Criar Cloud Firestore em modo produção.
+## Estado confirmado
+- Projeto Firebase **Baladeira V1** criado pelo proprietário.
+- Cloud Firestore criado na edição **Standard**, banco **(default)**, região **São Paulo (southamerica-east1)**.
+- Firestore iniciado em **modo de produção**.
+- Backups programados não ativados; não foi solicitado upgrade para o plano Blaze.
+
+## Próximas etapas no console
+1. Registrar o aplicativo Android no projeto Firebase.
+2. Usar o identificador Android planejado: `br.com.chamanobadoque.baladeira`. Confirmar esse identificador antes de registrar; não alterá-lo depois.
+3. Habilitar Firebase Authentication e o provedor Google.
+4. Configurar as regras do Firestore a partir do arquivo versionado `firestore.rules`, depois de revisar e validar as regras.
+5. Configurar Cloud Functions para operações sensíveis. Verificar requisitos de faturamento antes de qualquer ativação do plano Blaze.
 6. Habilitar Storage somente quando houver necessidade de fotos.
-7. Configurar Cloud Functions para as operações sensíveis.
 
 ## Não colocar no GitHub
 - Arquivos `google-services.json` e `GoogleService-Info.plist`.
@@ -21,8 +26,8 @@
 - Implementar autenticação Google e criação de perfil no primeiro login.
 - Implementar regras Firestore e Cloud Functions; nunca confiar em saldo ou permissões informadas pelo cliente.
 
-## Bloqueio atual
-A configuração real depende de alguém com acesso à conta Google do proprietário para criar o projeto no Firebase Console, registrar o identificador Android e aceitar os termos aplicáveis. O ChatGPT não tem acesso à conta Google nem deve solicitar senha, código de verificação ou credenciais privadas.
+## Limitação operacional
+O ChatGPT pode preparar e versionar o código no GitHub, mas não tem acesso direto à conta Google/Firebase do proprietário nesta conversa. Ações dentro do Console que exigem a sessão do proprietário precisam ser realizadas por ele. Nunca solicitar senha, código de verificação ou chave privada.
 
 ## Próxima ação do proprietário
-Quando solicitado, abrir https://console.firebase.google.com/ com a própria conta Google e criar o projeto. Não enviar senha nem códigos de autenticação no chat.
+Registrar o app Android no Firebase usando o identificador planejado acima. Não enviar senha nem códigos de autenticação no chat.
