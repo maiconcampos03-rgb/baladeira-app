@@ -1,6 +1,22 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const BaladeiraApp());
+import 'services/google_auth_service.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  var firebaseReady = false;
+  try {
+    await Firebase.initializeApp();
+    firebaseReady = true;
+  } on FirebaseException {
+    // O app continua abrindo em modo de demonstração até a configuração
+    // privada do Firebase ser adicionada ao processo de compilação.
+  } catch (_) {
+    // Não impedir a navegação visual por falta de configuração externa.
+  }
+  runApp(BaladeiraApp(firebaseReady: firebaseReady));
+}
 
 const brand = Color(0xFF176B3A);
 const ink = Color(0xFF17231B);
@@ -8,7 +24,8 @@ const muted = Color(0xFF66736A);
 const canvas = Color(0xFFF4F6F3);
 
 class BaladeiraApp extends StatelessWidget {
-  const BaladeiraApp({super.key});
+  final bool firebaseReady;
+  const BaladeiraApp({super.key, required this.firebaseReady});
 
   @override
   Widget build(BuildContext context) {
@@ -34,13 +51,14 @@ class BaladeiraApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const MainNavigation(),
+      home: MainNavigation(firebaseReady: firebaseReady),
     );
   }
 }
 
 class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key});
+  final bool firebaseReady;
+  const MainNavigation({super.key, required this.firebaseReady});
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
@@ -53,7 +71,7 @@ class _MainNavigationState extends State<MainNavigation> {
     HomePage(),
     MatchesPage(),
     RankingPage(),
-    ProfilePage(),
+    ProfilePage(firebaseReady: widget.firebaseReady),
   ];
 
   @override
@@ -208,8 +226,41 @@ class RankingPage extends StatelessWidget {
   }
 }
 
-class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
+class ProfilePage extends StatefulWidget {
+  final bool firebaseReady;
+  const ProfilePage({super.key, required this.firebaseReady});
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  bool signingIn = false;
+  String? signedInEmail;
+  String? signedInName;
+
+  Future<void> _signIn() async {
+    if (!widget.firebaseReady) {
+      _notice(context, 'Firebase ainda não foi configurado nesta versão.');
+      return;
+    }
+    setState(() => signingIn = true);
+    try {
+      final user = await GoogleAuthService.signIn();
+      if (!mounted) return;
+      setState(() {
+        signedInEmail = user?.email;
+        signedInName = user?.displayName;
+      });
+      if (user != null) {
+        _notice(context, 'Login realizado. O cadastro do perfil será concluído na próxima etapa.');
+      }
+    } catch (error) {
+      if (mounted) _notice(context, 'Não foi possível entrar com Google. Verifique a configuração do Firebase.');
+    } finally {
+      if (mounted) setState(() => signingIn = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -219,12 +270,17 @@ class ProfilePage extends StatelessWidget {
       Center(child: Column(children: const [
         CircleAvatar(radius: 42, backgroundColor: Color(0xFFDCEBDD), child: Icon(Icons.person, size: 42, color: brand)),
         SizedBox(height: 12),
-        Text('Visitante', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: ink)),
-        Text('Perfil ainda não configurado', style: TextStyle(color: muted, fontSize: 12)),
+        Text(signedInName ?? 'Visitante', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: ink)),
+        Text(signedInEmail ?? 'Perfil ainda não configurado', style: const TextStyle(color: muted, fontSize: 12)),
       ])),
       const SizedBox(height: 22),
       Card(child: Column(children: [
-        ProfileRow(icon: Icons.login, title: 'Entrar com Google', subtitle: 'A autenticação será ativada na integração Firebase.', onTap: () => _notice(context, 'O login Google será configurado quando conectarmos o Firebase.')),
+        ProfileRow(
+          icon: Icons.login,
+          title: signedInEmail == null ? 'Entrar com Google' : 'Conta conectada',
+          subtitle: signingIn ? 'Conectando...' : (widget.firebaseReady ? 'Autenticação Firebase disponível' : 'Aguardando configuração Firebase'),
+          onTap: signingIn ? () {} : _signIn,
+        ),
         const Divider(height: 1, indent: 54),
         ProfileRow(icon: Icons.history, title: 'Meu histórico', subtitle: 'Seus palpites e resultados', onTap: () => _notice(context, 'O histórico será habilitado após a integração com o banco de dados.')),
         const Divider(height: 1, indent: 54),
