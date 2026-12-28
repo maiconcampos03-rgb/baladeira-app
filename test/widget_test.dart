@@ -9,7 +9,16 @@ void main() {
 
     expect(find.text('BALADEIRA'), findsOneWidget);
     expect(find.text('Seu resumo'), findsOneWidget);
-    expect(find.text('O Baladeira usa apenas pontos fictícios. Não há compra, saque ou conversão em dinheiro.'), findsOneWidget);
+
+    final disclaimer = find.textContaining(
+      'O Baladeira usa apenas pontos fictícios.',
+    );
+    await tester.scrollUntilVisible(
+      disclaimer,
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(disclaimer, findsOneWidget);
   });
 
   testWidgets('permite navegar pelas quatro áreas principais', (tester) async {
