@@ -3,6 +3,7 @@ import { jwtVerify, createRemoteJWKSet } from "jose";
 interface Env {
   DB: D1Database;
   FIREBASE_PROJECT_ID: string;
+  APP_ENV?: string;
   CREATOR_UID?: string;
   CREATOR_ACCESS_SECRET?: string;
 }
