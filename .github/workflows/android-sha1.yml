@@ -1,0 +1,37 @@
+name: Generate Android debug SHA-1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "setup/**"
+    paths:
+      - ".github/workflows/android-sha1.yml"
+
+jobs:
+  sha1:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android platform files
+        run: flutter create --platforms=android --org br.com.chamanobadoque --project-name baladeira .
+      - name: Generate debug signing report
+        working-directory: android
+        run: ./gradlew signingReport
+      - name: Show debug SHA-1
+        working-directory: android
+        shell: bash
+        run: |
+          ./gradlew signingReport > signing-report.txt
+          awk '
+            /Variant: debug/ { in_debug=1 }
+            in_debug && /SHA1:/ { print "DEBUG_SHA1=" $2; found=1; exit }
+            in_debug && /Variant:/ && $0 !~ /Variant: debug/ { in_debug=0 }
+            END { if (!found) { print "Debug SHA-1 not found"; exit 1 } }
+          ' signing-report.txt
