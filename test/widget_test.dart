@@ -6,7 +6,7 @@ void main() {
   testWidgets('exibe o resumo inicial e o aviso de pontos virtuais', (
     tester,
   ) async {
-    await tester.pumpWidget(const BaladeiraApp());
+    await tester.pumpWidget(const BaladeiraApp(firebaseReady: false));
 
     expect(find.text('BALADEIRA'), findsOneWidget);
     expect(find.text('Seu resumo'), findsOneWidget);
@@ -23,7 +23,7 @@ void main() {
   });
 
   testWidgets('permite navegar pelas quatro áreas principais', (tester) async {
-    await tester.pumpWidget(const BaladeiraApp());
+    await tester.pumpWidget(const BaladeiraApp(firebaseReady: false));
 
     await tester.tap(find.text('Confrontos').first);
     await tester.pumpAndSettle();
